@@ -3,16 +3,6 @@ prefix: '&#FF416C[SENTINEL] &#E2E8F0'
 messages:
   alert: '%prefix%%player% | %check% | x%vl% | %verbose%'
   no-permission: "%prefix%Bu buyruq uchun ruxsat yo'q."
-  kick: "%prefix%Server qoidalariga zid klient kanali: %channel%\nMos qoida: %rule%"
-mod-sentinel:
-  enabled: true
-  kick-on-detect: true
-  join-check-delay-ticks: 10
-  # Exact identifiers/namespaces, never substrings. Not a full mod inventory: cheat clients can hide channels, so
-  # this only stops clients that announce themselves. Only automation/cheat namespaces are listed by default;
-  # minimaps (xaerominimap, xaeroworldmap, journeymap) and tweak mods are allowed unless you add them here.
-  blacklisted-channels: ['baritone:channel']
-  blacklisted-namespaces: [baritone, meteor-client, meteor, wurst, liquidbounce, aristois, impact, futureclient, rusherhack, thunderhack, freecam]
 exploits:
   crystal-limiter:
     enabled: true

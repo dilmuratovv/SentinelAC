@@ -32,8 +32,7 @@ public final class SentinelCommand implements CommandExecutor, TabCompleter {
                     send(sender, "Sentinel " + plugin.getPluginMeta().getVersion() + " | Paper " + Bukkit.getMinecraftVersion() + " | Engine " + plugin.engine().version());
                     send(sender, "ViaVersion: " + Bukkit.getPluginManager().isPluginEnabled("ViaVersion")
                             + " | ViaBackwards: " + Bukkit.getPluginManager().isPluginEnabled("ViaBackwards"));
-                    send(sender, "Channel policy=" + plugin.settings().modEnabled() + ", kick=" + plugin.settings().kickOnChannel()
-                            + ", rate policy=" + plugin.settings().limiterEnabled());
+                    send(sender, "Rate policy=" + plugin.settings().limiterEnabled());
                     send(sender, "Diagnostika: processed=" + plugin.bridge().processed() + " queued=" + plugin.bridge().queued() + " dropped=" + plugin.bridge().dropped());
                 }
                 case "channels" -> {
@@ -43,7 +42,7 @@ public final class SentinelCommand implements CommandExecutor, TabCompleter {
                     if (target == null) { send(sender, "O'yinchi topilmadi."); return true; }
                     send(sender, "Klient e'lon qilgan kanallar (to'liq mod ro'yxati emas):");
                     target.getListeningPluginChannels().stream().sorted().limit(30)
-                            .forEach(channel -> send(sender, Finding.clean(channel, 193) + plugin.settings().channels().match(channel).map(rule -> " [BLOCK: " + rule + "]").orElse("")));
+                            .forEach(channel -> send(sender, Finding.clean(channel, 193)));
                     if (target.getListeningPluginChannels().isEmpty()) send(sender, "Kanal e'lon qilinmagan.");
                 }
                 case "recent" -> {

@@ -18,12 +18,8 @@ async function probe(version, blacklist) {
     }
     client.on('error', error => finish(error));
     client.on('end', reason => { if (!finished) finish(new Error(`Unexpected disconnect: ${reason}`)); });
-    const kicked = packet => {
-      if (!blacklist) return finish(new Error('Clean client kicked: ' + JSON.stringify(packet)));
-      const reason = JSON.stringify(packet);
-      if (!reason.includes('baritone')) return finish(new Error('Unexpected kick reason: ' + reason));
-      finish();
-    };
+    // Banned-mod channels are SentinelGuard's job since SentinelAC 2.9.0: SentinelAC must not kick for them.
+    const kicked = packet => finish(new Error((blacklist ? 'Kicked for a mod channel: ' : 'Clean client kicked: ') + JSON.stringify(packet)));
     client.on('kick_disconnect', kicked);
     client.on('disconnect', kicked);
     client.on('ping', packet => client.write('pong', {id: packet.id}));
@@ -34,12 +30,14 @@ async function probe(version, blacklist) {
       if (joined || meta.state !== 'play' || meta.name !== 'login') return;
       joined = true;
       timer = setTimeout(() => {
-        if (blacklist) client.write('custom_payload', {channel: 'minecraft:register', data: Buffer.from('baritone:channel')});
-        else finish();
+        if (blacklist) {
+          client.write('custom_payload', {channel: 'minecraft:register', data: Buffer.from('baritone:channel')});
+          timer = setTimeout(() => finish(), 3000);
+        } else finish();
       }, 2500);
     });
   });
-  console.log(`PASS: ${version} ${blacklist ? 'blacklisted channel kicked' : 'clean login and idle'}`);
+  console.log(`PASS: ${version} ${blacklist ? 'mod channel left to SentinelGuard (not kicked)' : 'clean login and idle'}`);
 }
 (async () => {
   for (const version of (process.argv[3] ? process.argv[3].split(',') : ['1.21.11', '26.1'])) {

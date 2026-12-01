@@ -67,7 +67,7 @@ def run_case(root, java, artifacts, sentinel, via, client_probes=False, target=N
     try:
         wait_for('Done (')
         command('sac info')
-        wait_for('Channel policy=')
+        wait_for('Rate policy=')
         command('sentinelac version')
         wait_for('Releases: https://github.com/dilmuratovv/SentinelAC')
         command('sentinel help')

@@ -10,7 +10,6 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.scheduler.BukkitTask;
 import uz.sentinel.ac.checks.Check;
 import uz.sentinel.ac.checks.combat.CrystalLimiterCheck;
-import uz.sentinel.ac.checks.mods.ModSentinelCheck;
 import uz.sentinel.ac.config.SentinelSettings;
 import uz.sentinel.ac.diagnostics.*;
 import uz.sentinel.ac.utils.ColorUtil;
@@ -39,15 +38,12 @@ public final class SentinelBridge implements Listener, AutoCloseable {
         pending = new ArrayBlockingQueue<>(settings.queueCapacity());
         recent = new RecentFindings(settings.recentCapacity());
         log = settings.logEnabled() ? new AuditLog(plugin.getDataFolder().toPath().resolve("logs"), settings) : null;
-        checks = List.of(new CrystalLimiterCheck(plugin), new ModSentinelCheck(plugin));
+        checks = List.of(new CrystalLimiterCheck(plugin));
     }
     public void start() {
         Bukkit.getPluginManager().registerEvents(this, plugin);
         for (Check check : checks) Bukkit.getPluginManager().registerEvents(check, plugin);
         drain = Bukkit.getScheduler().runTaskTimer(plugin, this::drain, 1, 1);
-        // Plugin reloads/startup with already connected players must also check existing channels.
-        checks.stream().filter(ModSentinelCheck.class::isInstance).map(ModSentinelCheck.class::cast)
-                .forEach(check -> Bukkit.getOnlinePlayers().forEach(check::inspectExisting));
     }
     public void offer(Finding finding) {
         if (!pending.offer(finding)) dropped.incrementAndGet();

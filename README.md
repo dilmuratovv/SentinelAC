@@ -49,7 +49,6 @@ Together: SentinelGuard adds the findings of SentinelAC, SentinelAD and Sentinel
 | **Movement prediction** | Server-side movement simulation, with checks for impossible movement, timing, and velocity behavior. |
 | **Combat & packets** | Reach, hitbox, knockback, packet-order, and malformed-packet checks from the integrated engine. |
 | **Sentinel combat checks** | Packet-level checks the upstream engine does not have: attack-rate limit and machine-regular clicking (autoclicker), fast multi-target switching and off-sensitivity combat aim (aura), ping-independent reaction timing for auto-totem and crystal aura. |
-| **Channel blacklist** | Configurable exact-channel and namespace rules, checked on join and later channel registrations, with optional kicks. |
 | **Action limits** | Sliding-window crystal and respawn-anchor policies, including a shared crystal budget for both hands. |
 | **Staff tools** | Alerts, profiles, recent findings, persistent history, prediction timing, and configuration reloads. |
 | **Bounded diagnostics** | Limited queues and in-memory history, rotating disk logs, and local debug dumps. |
@@ -79,7 +78,7 @@ For protocol translation, install the compatible **ViaVersion and ViaBackwards p
 | `/sac info` | Show build, translation-plugin, and diagnostic status. |
 | `/sac alerts` · `/sac verbose` | Control staff notifications. |
 | `/sac profile <player>` | Inspect tracked client information. |
-| `/sac channels <player>` | Inspect advertised plugin channels and matching rules. |
+| `/sac channels <player>` | Inspect advertised plugin channels. |
 | `/sac recent <player>` | View recent local findings. |
 | `/sac history <player>` | Browse stored sessions and violations. |
 | `/sac perf` | View prediction timing. |
@@ -107,7 +106,7 @@ For protocol translation, install the compatible **ViaVersion and ViaBackwards p
 
 ## Compatibility
 
-Release **2.8.0** is a single JAR, `SentinelAC-2.8.0-paper.jar`, for these exact Paper versions. Each one is covered by an API link check, native and Via server probes and the unit tests before publication.
+Release **2.9.0** is a single JAR, `SentinelAC-2.9.0-paper.jar`, for these exact Paper versions. Each one is covered by an API link check, native and Via server probes and the unit tests before publication.
 
 | Paper version | Java (needed by the server) | Tested Paper build/channel |
 |---|---|---|
@@ -137,7 +136,7 @@ See [Validation](docs/VALIDATION.md) and the release's `VERIFICATION.json` for e
 
 ## Configuration & enforcement
 
-- **Channel rules:** Match exact identifiers or namespaces. A matching advertised channel can trigger a kick. Clients can hide channels, so this feature is not a complete inventory of installed mods.
+- **Banned mods:** Since 2.9.0 banned-mod channels and client brands are handled by [SentinelGuard](https://github.com/dilmuratovv/SentinelGuard) (`mods:` in its config, 2.4.0 or newer). SentinelAC no longer kicks for plugin channels; its old `mod-sentinel` section is ignored.
 - **Action limits:** Excess crystal or anchor actions are cancelled according to server policy. Exceeding a rate limit alone is not proof of cheating.
 - **Punishments:** Since 2.8.0 the default `punishments.yml` is a maximum-enforcement, kicks-only profile: every group kicks (movement 80, knockback 30, invalid packets 40, packet order 60, reach 10, hitboxes 20, other illegal actions 30, the Sentinel combat checks after 2–3 flags) and nothing bans. `Reach.enable-post-packet` is on by default. Upgrading servers keep their own file: the groups for the new checks are appended to it once (backup `punishments.yml.before-2.8.0.bak`), because a check that is in no group stays disabled.
 - **Untested Paper versions:** a Paper release newer than the tested list is refused, unless `compatibility.allow-untested-versions: true` (SEVERE warning at startup).
@@ -178,15 +177,15 @@ mvn -B -ntp clean verify
 python3 tools/verify_artifact.py
 ```
 
-Output: `plugin/target/SentinelAC-2.8.0-paper.jar`. The build compiles against the Paper 1.21 API. The `paper-<version>` Maven profiles only select another API to check the JAR against, they do not produce a different JAR. Never install multiple Sentinel builds on the same server.
+Output: `plugin/target/SentinelAC-2.9.0-paper.jar`. The build compiles against the Paper 1.21 API. The `paper-<version>` Maven profiles only select another API to check the JAR against, they do not produce a different JAR. Never install multiple Sentinel builds on the same server.
 
 To check the JAR against another Paper version (JDK 25 for 26.x):
 
 ```sh
-python3 tools/api_compat.py --extract-only --jar plugin/target/SentinelAC-2.8.0-paper.jar --refs-cache refs.tsv
+python3 tools/api_compat.py --extract-only --jar plugin/target/SentinelAC-2.9.0-paper.jar --refs-cache refs.tsv
 mvn -B -ntp -q -f tools/api-classpath/pom.xml dependency:build-classpath -Dpaper.version=1.21-R0.1-SNAPSHOT -Dmdep.outputFile="$PWD/baseline.txt"
 mvn -B -ntp -q -f tools/api-classpath/pom.xml dependency:build-classpath -Dpaper.version="$(python3 tools/paper_version.py 26.3)" -Dmdep.outputFile="$PWD/target.txt"
-python3 tools/api_compat.py --jar plugin/target/SentinelAC-2.8.0-paper.jar --refs-cache refs.tsv --baseline-classpath "$(cat baseline.txt)" --classpath "$(cat target.txt)"
+python3 tools/api_compat.py --jar plugin/target/SentinelAC-2.9.0-paper.jar --refs-cache refs.tsv --baseline-classpath "$(cat baseline.txt)" --classpath "$(cat target.txt)"
 ```
 
 <details>
