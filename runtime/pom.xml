@@ -69,13 +69,17 @@
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>exec-maven-plugin</artifactId>
         <version>3.5.0</version>
+        <configuration>
+          <!-- The build scripts read UTF-8 sources; Windows Python otherwise decodes them as cp1252. -->
+          <environmentVariables><PYTHONUTF8>1</PYTHONUTF8></environmentVariables>
+        </configuration>
         <executions>
           <execution>
             <id>verify-library-carrier</id>
             <phase>prepare-package</phase>
             <goals><goal>exec</goal></goals>
             <configuration>
-              <executable>python3</executable>
+              <executable>${python.executable}</executable>
               <arguments>
                 <argument>${project.basedir}/../tools/verify_runtime_input.py</argument>
                 <argument>${settings.localRepository}/maven/modrinth/grimac/baDrVvfo/grimac-baDrVvfo.jar</argument>
@@ -84,7 +88,7 @@
           </execution>
           <execution>
             <id>finish-lambda-relocation</id><phase>package</phase><goals><goal>exec</goal></goals>
-            <configuration><executable>python3</executable><arguments>
+            <configuration><executable>${python.executable}</executable><arguments>
               <argument>${project.basedir}/../tools/relocate_runtime.py</argument>
               <argument>${project.build.directory}/${project.build.finalName}.jar</argument>
             </arguments></configuration>

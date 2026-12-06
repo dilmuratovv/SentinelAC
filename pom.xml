@@ -20,8 +20,18 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.build.outputTimestamp>2026-10-29T00:00:00Z</project.build.outputTimestamp>
     <paper.version>1.21-R0.1-SNAPSHOT</paper.version>
+    <!-- Interpreter for the build's Python steps; overridable with -Dpython.executable=... -->
+    <python.executable>python3</python.executable>
   </properties>
   <profiles>
+    <profile>
+      <!-- Windows: python3 is only a Microsoft Store alias there; the installed interpreter is python. -->
+      <id>windows-python</id>
+      <activation><os><family>windows</family></os></activation>
+      <properties>
+        <python.executable>python</python.executable>
+      </properties>
+    </profile>
     <profile>
       <id>paper-1.21</id>
       <properties>

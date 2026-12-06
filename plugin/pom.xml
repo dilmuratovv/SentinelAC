@@ -139,6 +139,10 @@
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>exec-maven-plugin</artifactId>
         <version>3.5.0</version>
+        <configuration>
+          <!-- The build scripts read UTF-8 sources; Windows Python otherwise decodes them as cp1252. -->
+          <environmentVariables><PYTHONUTF8>1</PYTHONUTF8></environmentVariables>
+        </configuration>
         <executions>
           <execution>
             <id>port-source</id>
@@ -147,7 +151,7 @@
               <goal>exec</goal>
             </goals>
             <configuration>
-              <executable>python3</executable>
+              <executable>${python.executable}</executable>
               <arguments>
                 <argument>${project.basedir}/../tools/generate_engine.py</argument>
                 <argument>${sentinel.range}</argument>
