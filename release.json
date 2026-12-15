@@ -1,8 +1,8 @@
 {
-  "version": "2.9.1",
-  "tag": "v2.9.1",
-  "name": "SentinelAC 2.9.1 — fewer Timer and PositionBreakB alerts on lag",
-  "notes": "docs/RELEASE-2.9.1.md",
+  "version": "2.10.0",
+  "tag": "v2.10.0",
+  "name": "SentinelAC 2.10.0 — repeated alerts folded into one line",
+  "notes": "docs/RELEASE-2.10.0.md",
   "prerelease": false,
   "assets_directory": "release-assets"
 }

@@ -30,7 +30,7 @@ LIBS = {
     "com.zaxxer": "zaxxer",
 }
 
-# Sentinel's own engine checks (tools/engine-additions), registered in CheckManager in this order.
+# Sentinel's own engine checks (plugin/src/engine/additions), registered in CheckManager in this order.
 SENTINEL_CHECKS = ("AutoClickerA", "AutoClickerB", "KillAuraA", "KillAuraB", "KillAuraC", "AutoTotemA", "CrystalAuraA",
                    "TrackingA", "BacktrackA")
 # Sentinel processors without punishments (diagnostics), registered after the checks.
@@ -116,13 +116,19 @@ def customize(name, text):
         text = text[:text.index("    private static void tick() {")] + "    private static void tick() { requests.tick(); }\n    @Override public void stop() { requests.close(); }\n}\n"
         text = text.replace('validatedConfigURL("embed-footer-url", "https://github.com/dilmuratovv/SentinelAC")', 'validatedConfigURL("embed-footer-url", null)')
         text = text.replace('getStringElse("embed-image-url", defaultURL)', 'getStringElse(configPath, defaultURL)')
+    elif name == "PunishmentManager.java":
+        # Fold repeated alerts of one player and check into one line (see AlertMerge).
+        text = replace_once(text, "Component message = MessageUtil.miniMessage(cmd);",
+            "String merged = AlertMerge.merge(player.getUniqueId(), check.getStableKey(), cmd);\n"
+            "                                    if (merged == null) break;\n"
+            "                                    Component message = MessageUtil.miniMessage(merged);")
     elif name == "CheckManager.java":
         hitboxes = "                .put(Hitboxes.class, new Hitboxes(player)) // Hitboxes is invoked by Reach\n"
         registered = "".join(
             f"                .put(uz.sentinel.engine.checks.impl.sentinel.{check}.class, "
             f"new uz.sentinel.engine.checks.impl.sentinel.{check}(player))\n"
             for check in SENTINEL_CHECKS + SENTINEL_PROCESSORS)
-        text = replace_once(text, hitboxes, hitboxes + "                // Sentinel combat checks (tools/engine-additions)\n" + registered)
+        text = replace_once(text, hitboxes, hitboxes + "                // Sentinel combat checks (plugin/src/engine/additions)\n" + registered)
     elif name == "SimpleCollisionBox.java":
         text = replace_once(text,
             "Vector3dm invDir = new Vector3dm(1f / ray.direction().getX(), 1f / ray.direction().getY(), 1f / ray.direction().getZ());",
@@ -132,7 +138,7 @@ def customize(name, text):
             "        double invZ = 1f / ray.direction().getZ();")
         for axis in "XYZ":
             text = text.replace(f"invDir.get{axis}()", f"inv{axis}")
-    override = ROOT / "tools/engine-overrides" / name
+    override = ROOT / "plugin/src/engine/overrides" / name
     return brand(override.read_text()) if override.exists() else text
 
 def main():
@@ -167,7 +173,7 @@ def main():
             target.write_text(customize(target.name, java_brand(path.read_text())), encoding="utf-8")
             count += 1
     # Sentinel's own engine checks, written against the upstream names and branded like the pinned sources.
-    additions = ROOT / "tools/engine-additions"
+    additions = ROOT / "plugin/src/engine/additions"
     for path in sorted(additions.rglob("*.java")):
         relative = brand(path.relative_to(additions).as_posix().replace("/", ".")).replace(".", "/")
         target = OUT / (relative.removesuffix("/java") + ".java")
