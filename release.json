@@ -1,8 +1,8 @@
 {
-  "version": "2.9.0",
-  "tag": "v2.9.0",
-  "name": "SentinelAC 2.9.0 — banned-mod channels move to SentinelGuard",
-  "notes": "docs/RELEASE-2.9.0.md",
+  "version": "2.9.1",
+  "tag": "v2.9.1",
+  "name": "SentinelAC 2.9.1 — fewer Timer and PositionBreakB alerts on lag",
+  "notes": "docs/RELEASE-2.9.1.md",
   "prerelease": false,
   "assets_directory": "release-assets"
 }
