@@ -204,6 +204,9 @@ def main():
     # Maximum-enforcement defaults: the upstream comment says the post packet catches more cheaters without false
     # positives (costs a little bandwidth).
     config = replace_once(config, "    enable-post-packet: false", "    enable-post-packet: true")
+    # Ping tolerance: ordinary lag spikes (mobile players) must not flag Timer / TimerLimit.
+    config = replace_once(config, "120 ms seems like a good balance\n    drift: 120", "120 ms seems like a good balance\n    drift: 200")
+    config = replace_once(config, "    ping-abuse-limit-threshold: 1000", "    ping-abuse-limit-threshold: 2500")
     custom = (ROOT / "plugin/src/main/resources/sentinel-defaults.yml").read_text()
     merged = "# SentinelAC configuration. Upstream attribution: META-INF/NOTICE.txt.\n" + config + "\n" + custom
     (RES / "config/en.yml").write_text(merged)

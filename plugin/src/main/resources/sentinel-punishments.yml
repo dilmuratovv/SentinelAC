@@ -20,15 +20,26 @@ Punishments:
     checks:
       - "Simulation"
       - "GroundSpoof"
-      - "Timer"
-      - "TimerLimit"
       - "NoFall"
     commands:
-      - "20:20 [alert]"
+      - "30:30 [alert]"
       - "1:1 [log]"
-      - "40:40 [webhook]"
-      - "40:40 [proxy]"
+      - "60:60 [webhook]"
+      - "60:60 [proxy]"
       - "80:0 kick %player% [Sentinel] Invalid movement."
+  # Lag-sensitive timer checks (they also match TickTimer, NegativeTimer, VehicleTimer). A lag burst is over in
+  # seconds, a timer cheat keeps going: violations expire after 60 s, alerts every 100, the kick needs 400.
+  Timers:
+    remove-violations-after: 60
+    checks:
+      - "Timer"
+      - "TimerLimit"
+    commands:
+      - "100:100 [alert]"
+      - "1:1 [log]"
+      - "200:200 [webhook]"
+      - "200:200 [proxy]"
+      - "400:0 kick %player% [Sentinel] Invalid game speed."
   Knockback:
     remove-violations-after: 300
     checks:
@@ -49,7 +60,15 @@ Punishments:
       - "MultiActions"
       - "Place"
       - "Baritone"
-      - "Break"
+      - "AirLiquidBreak"
+      - "FarBreak"
+      - "FastBreak"
+      - "InvalidBreak"
+      - "MultiBreak"
+      - "NoSwingBreak"
+      - "PositionBreakA"
+      - "RotationBreak"
+      - "WrongBreak"
       - "TransactionOrder"
       - "Elytra"
       - "Chat"
@@ -60,13 +79,24 @@ Punishments:
       - "10:10 [webhook]"
       - "10:10 [proxy]"
       - "30:0 kick %player% [Sentinel] Illegal action (%check_name%)."
+  # PositionBreakB is raised by ordinary building (thousands of flags a week on a survival server): logged for /sus,
+  # alerts rarely, never kicks.
+  PositionBreakB:
+    remove-violations-after: 300
+    checks:
+      - "PositionBreakB"
+    commands:
+      - "100:100 [alert]"
+      - "1:1 [log]"
+      - "200:200 [webhook]"
+      - "200:200 [proxy]"
   # ---------------------------------------------------------------- packets
   Post:
     remove-violations-after: 300
     checks:
       - "Post"
     commands:
-      - "10:10 [alert]"
+      - "30:30 [alert]"
       - "1:1 [log]"
       - "20:20 [webhook]"
       - "20:20 [proxy]"
