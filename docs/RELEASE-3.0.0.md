@@ -33,3 +33,9 @@ Old names keep working: each is a parent of its new name.
 ## Testing
 
 `mvn clean verify` passes (unit tests, plugin.yml/config layout test, config migration tests in SentinelCommon). Folia and Paper 26.4.x were not run on a real server for this release; on Folia please watch the console after the first start and report any `IllegalStateException` about threads.
+
+### Paper 26.4 / 26.4.1 status (CI run 50131247296)
+
+- Every target from 1.21 to 26.3 passed the full matrix (native and ViaVersion servers, client probes).
+- On 26.4 and 26.4.1 the JAR links against the API, starts, answers `/sac` commands and reloads on a real Paper server. The ViaVersion translation probe cannot run yet because no ViaVersion/ViaBackwards release supports 26.4.1 (latest 5.13.2), so older clients cannot join a 26.4.1 server through Via at all for now.
+- On 26.4.x the engine's native Brigadier tab completion is unavailable (Mojang moved `ArgumentTypeInfos`); SentinelAC logs one error and falls back to standard completion. Commands work.
