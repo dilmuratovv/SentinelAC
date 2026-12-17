@@ -8,7 +8,7 @@ public record SentinelSettings(boolean limiterEnabled, int placements, int break
         boolean logEnabled, int logFileBytes, int logFiles, String prefix, String alert, String noPermission) {
 
     public static SentinelSettings read(YamlConfiguration c) {
-        int schema = integer(c, "schema-version", 1, 1);
+        int schema = integer(c, "schema-version", 1, AcConfigMigration.SCHEMA);
         return new SentinelSettings(
                 bool(c, "exploits.crystal-limiter.enabled"),
                 integer(c, "exploits.crystal-limiter.max-crystals-per-second", 1, 1000),

@@ -7,7 +7,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.scheduler.BukkitTask;
+import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import uz.sentinel.ac.checks.Check;
 import uz.sentinel.ac.checks.combat.CrystalLimiterCheck;
 import uz.sentinel.ac.config.SentinelSettings;
@@ -29,7 +29,7 @@ public final class SentinelBridge implements Listener, AutoCloseable {
     private final Map<Key, Counter> counters = new LinkedHashMap<>() {
         @Override protected boolean removeEldestEntry(Map.Entry<Key, Counter> entry) { return size() > 4096; }
     };
-    private BukkitTask drain;
+    private ScheduledTask drain;
     private long lastWarning;
     private long processed;
 
@@ -43,12 +43,13 @@ public final class SentinelBridge implements Listener, AutoCloseable {
     public void start() {
         Bukkit.getPluginManager().registerEvents(this, plugin);
         for (Check check : checks) Bukkit.getPluginManager().registerEvents(check, plugin);
-        drain = Bukkit.getScheduler().runTaskTimer(plugin, this::drain, 1, 1);
+        // Global region timer: works on Paper and Folia; the empty-queue case is one poll per tick.
+        drain = Bukkit.getGlobalRegionScheduler().runAtFixedRate(plugin, task -> drain(), 1, 1);
     }
     public void offer(Finding finding) {
         if (!pending.offer(finding)) dropped.incrementAndGet();
     }
-    private void drain() {
+    private synchronized void drain() {
         long now = System.nanoTime();
         for (int i = 0; i < plugin.settings().eventsPerTick(); i++) {
             Finding f = pending.poll();
@@ -85,7 +86,7 @@ public final class SentinelBridge implements Listener, AutoCloseable {
     @EventHandler(priority = EventPriority.MONITOR) public void onQuit(PlayerQuitEvent event) {
         UUID id = event.getPlayer().getUniqueId();
         checks.forEach(check -> check.onQuit(id));
-        counters.keySet().removeIf(key -> key.player.equals(id));
+        synchronized (this) { counters.keySet().removeIf(key -> key.player.equals(id)); }
     }
     @Override public void close() {
         if (drain != null) drain.cancel();

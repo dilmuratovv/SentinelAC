@@ -26,6 +26,11 @@ def relocate(data):
         if tag == 1:
             length = int.from_bytes(data[cursor:cursor+2], 'big'); cursor += 2
             value = data[cursor:cursor+length]; cursor += length
+            for sep in (b'/', b'.'):
+                base = b'ac' + sep + b'grim' + sep + b'grimac' + sep + b'shaded' + sep
+                libs = b'uz' + sep + b'sentinel' + sep + b'engine' + sep + b'libs' + sep
+                value = value.replace(base + b'packetevents-impl', libs + sep.join([b'io', b'github', b'retrooper', b'packetevents']))
+                value = value.replace(base + b'packetevents', libs + sep.join([b'com', b'github', b'retrooper', b'packetevents']))
             value = value.replace(b'ac/grim/grimac/shaded', b'uz/sentinel/engine/libs')
             value = value.replace(b'ac.grim.grimac.shaded', b'uz.sentinel.engine.libs')
             result += struct.pack('>H', len(value)) + value

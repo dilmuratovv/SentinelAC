@@ -134,6 +134,24 @@
       "url": "https://fill-data.papermc.io/v1/objects/c0df92ce1d93617dd406b50aa823c85f0bdc3cee7528ee9a60a80df0fad5d350/paper-26.3-230.jar",
       "sha256": "c0df92ce1d93617dd406b50aa823c85f0bdc3cee7528ee9a60a80df0fad5d350",
       "filename": "paper-26.3-230.jar"
+    },
+    {
+      "version": "26.4",
+      "build": 71,
+      "channel": "ALPHA",
+      "java": 25,
+      "url": "https://fill-data.papermc.io/v1/objects/78efd34434bddbce82c796b2a5829ecebe1a7ef96260ecb66d380e0da5c69ddd/paper-26.4-71.jar",
+      "sha256": "78efd34434bddbce82c796b2a5829ecebe1a7ef96260ecb66d380e0da5c69ddd",
+      "filename": "paper-26.4-71.jar"
+    },
+    {
+      "version": "26.4.1",
+      "build": 72,
+      "channel": "ALPHA",
+      "java": 25,
+      "url": "https://fill-data.papermc.io/v1/objects/1b4d91719a3b53e0eb2decd356bf8011bb420c557e081ec7bcffa591ced6e6fd/paper-26.4.1-72.jar",
+      "sha256": "1b4d91719a3b53e0eb2decd356bf8011bb420c557e081ec7bcffa591ced6e6fd",
+      "filename": "paper-26.4.1-72.jar"
     }
   ],
   "unavailable": {

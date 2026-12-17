@@ -1,8 +1,12 @@
-schema-version: 1
-prefix: '&#FF416C[SENTINEL] &#E2E8F0'
+# ------------------------------------------------------------------ Sentinel Suite 3.0.0
+# config-version above belongs to the engine's own updater; schema-version is the Sentinel section.
+# Older files are upgraded automatically on start and the previous file is kept as config.old.yml.
+schema-version: 3
+debug: false
+prefix: '&8[&bSentinelAC&8]&r '
 messages:
   alert: '%prefix%%player% | %check% | x%vl% | %verbose%'
-  no-permission: "%prefix%Bu buyruq uchun ruxsat yo'q."
+  no-permission: "%prefix%&cBuning uchun ruxsatingiz yo'q."
 exploits:
   crystal-limiter:
     enabled: true

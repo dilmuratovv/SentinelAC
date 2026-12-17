@@ -4,7 +4,7 @@
   <parent>
     <groupId>uz.sentinel.ac</groupId>
     <artifactId>sentinel-parent</artifactId>
-    <version>2.10.0</version>
+    <version>3.0.0</version>
   </parent>
   <artifactId>sentinel-runtime</artifactId>
   <!-- Only third-party libraries/assets from the hash-pinned upstream distribution. No engine/API bytecode is reused. -->
@@ -12,7 +12,7 @@
     <dependency>
       <groupId>maven.modrinth</groupId>
       <artifactId>grimac</artifactId>
-      <version>baDrVvfo</version>
+      <version>iWtmfqjp</version>
       <optional>true</optional>
     </dependency>
   </dependencies>
@@ -53,6 +53,15 @@
                 </filter>
               </filters>
               <relocations>
+                <!-- Grim 2.3.75+ shades PacketEvents as shaded.packetevents(-impl); restore the source package names. -->
+                <relocation>
+                  <pattern>ac.grim.grimac.shaded.packetevents-impl</pattern>
+                  <shadedPattern>uz.sentinel.engine.libs.io.github.retrooper.packetevents</shadedPattern>
+                </relocation>
+                <relocation>
+                  <pattern>ac.grim.grimac.shaded.packetevents</pattern>
+                  <shadedPattern>uz.sentinel.engine.libs.com.github.retrooper.packetevents</shadedPattern>
+                </relocation>
                 <relocation>
                   <pattern>ac.grim.grimac.shaded</pattern>
                   <shadedPattern>uz.sentinel.engine.libs</shadedPattern>
@@ -82,7 +91,7 @@
               <executable>${python.executable}</executable>
               <arguments>
                 <argument>${project.basedir}/../tools/verify_runtime_input.py</argument>
-                <argument>${settings.localRepository}/maven/modrinth/grimac/baDrVvfo/grimac-baDrVvfo.jar</argument>
+                <argument>${settings.localRepository}/maven/modrinth/grimac/iWtmfqjp/grimac-iWtmfqjp.jar</argument>
               </arguments>
             </configuration>
           </execution>

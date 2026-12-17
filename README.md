@@ -9,7 +9,7 @@ A Minecraft anticheat project by **azicoo**, built around server-side prediction
 [![Build](https://github.com/dilmuratovv/SentinelAC/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/dilmuratovv/SentinelAC/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/dilmuratovv/SentinelAC?color=ec4899&label=release)](https://github.com/dilmuratovv/SentinelAC/releases)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
-[![Paper](https://img.shields.io/badge/paper-1.21%20%E2%80%93%2026.3-0ea5e9.svg)](#compatibility)
+[![Paper](https://img.shields.io/badge/paper-1.21%20%E2%80%93%2026.4.1-0ea5e9.svg)](#compatibility)
 [![Author](https://img.shields.io/badge/author-azicoo-8b5cf6.svg)](https://github.com/dilmuratovv/SentinelAC)
 
 [Download](https://github.com/dilmuratovv/SentinelAC/releases) · [Installation](#installation) · [Commands](#commands) · [Compatibility](#compatibility) · [Validation](docs/VALIDATION.md)
@@ -20,7 +20,7 @@ A Minecraft anticheat project by **azicoo**, built around server-side prediction
 
 ## About
 
-SentinelAC combines a prediction-based anticheat engine with server policy controls and bounded diagnostics. **One standalone JAR runs on every supported Paper version (1.21 to 26.3)**, and checks the server version at startup. Movement, combat, packet behavior, and server rules are managed through a shared lifecycle and the `/sac` command tree.
+SentinelAC combines a prediction-based anticheat engine with server policy controls and bounded diagnostics. **One standalone JAR runs on every supported Paper version (1.21 to 26.4.1; Folia and Leaf too)**, and checks the server version at startup. Movement, combat, packet behavior, and server rules are managed through a shared lifecycle and the `/sac` command tree.
 
 The JAR is compiled once against the oldest supported Paper API; CI then links it against, and boots it on, every supported version before a release is published. The engine is included in the JAR.
 
@@ -89,7 +89,7 @@ For protocol translation, install the compatible **ViaVersion and ViaBackwards p
 <details>
 <summary><strong>Permissions</strong></summary>
 
-`sentinel.admin` grants administrative commands. Exemption permissions default to **false**; administrative access does not automatically exempt a player from checks.
+`sentinel.admin` grants administrative commands. Since 3.0.0 the Suite-wide names `sentinel.ac.<action>` (for example `sentinel.ac.alerts`, `sentinel.ac.admin`, and `sentinel.ac.bypass` = `sentinel.exempt`) grant the same nodes; existing `sentinel.*` grants keep working. `/sac version` shows version, author, server and live diagnostics. Exemption permissions default to **false**; administrative access does not automatically exempt a player from checks.
 
 | Permission | Access |
 |---|---|
@@ -125,6 +125,8 @@ Release **2.9.0** is a single JAR, `SentinelAC-2.9.0-paper.jar`, for these exact
 | 26.1.2 | 25 | 74 (STABLE) |
 | 26.2 | 25 | 135 (STABLE) |
 | 26.3 | 25 | 230 (STABLE) |
+| 26.4 | 25 | 71 (ALPHA) |
+| 26.4.1 | 25 | 72 (ALPHA) |
 
 The JAR itself is Java 21 bytecode, so it runs on Java 21 (Paper 1.21.x) and Java 25 (Paper 26.x). Install the same file on all of them.
 

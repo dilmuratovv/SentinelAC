@@ -4,6 +4,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.YamlConfiguration;
 import uz.sentinel.engine.platform.bukkit.SentinelACBukkitLoaderPlugin;
 import uz.sentinel.ac.compatibility.ServerCompatibility;
+import uz.sentinel.ac.config.AcConfigMigration;
 import uz.sentinel.ac.config.PunishmentMigration;
 import uz.sentinel.ac.config.SentinelSettings;
 import uz.sentinel.ac.integration.EngineIntegration;
@@ -32,6 +33,7 @@ public final class SentinelPlugin extends SentinelACBukkitLoaderPlugin {
                 getLogger().severe("Paper " + version + " is newer than every tested version (" + ServerCompatibility.range()
                         + "). Starting anyway because compatibility.allow-untested-versions is true. Update SentinelAC as soon as a tested build exists.");
             }
+            AcConfigMigration.run(new File(getDataFolder(), "config.yml").toPath(), getLogger());
             saveDefaultConfig();
             migratePunishments();
             settings = readSettings();
@@ -90,7 +92,7 @@ public final class SentinelPlugin extends SentinelACBukkitLoaderPlugin {
                     result.complete(false);
                     return;
                 }
-                getServer().getScheduler().runTask(this, () -> {
+                getServer().getGlobalRegionScheduler().run(this, task -> {
                     try {
                         if (failure != null) result.completeExceptionally(failure);
                         else if (!Boolean.TRUE.equals(success)) result.complete(false);

@@ -11,7 +11,7 @@ import shutil
 import subprocess
 import sys
 
-TARGET = sys.argv[1] if len(sys.argv) > 1 else "1.21-26.3"
+TARGET = sys.argv[1] if len(sys.argv) > 1 else "1.21-26.4.1"
 VERSION = sys.argv[2] if len(sys.argv) > 2 else "2.8.0"
 JAVA = sys.argv[3] if len(sys.argv) > 3 else "21"
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,7 +25,7 @@ LIBS = {
     "github.scarsz.configuralize": "configuralize",
     "com.github.puregero": "com.github.puregero", "alexh": "maps",
     "it.unimi.dsi.fastutil": "fastutil", "org.yaml.snakeyaml": "snakeyaml",
-    "org.json": "json", "org.intellij": "intellij", "org.jetbrains": "jetbrains",
+    "org.json": "json",  # JetBrains annotations are no longer shaded upstream: they come from the Paper API.
     "org.incendo": "incendo", "io.leangen.geantyref": "geantyref",
     "com.zaxxer": "zaxxer",
 }
@@ -123,27 +123,18 @@ def customize(name, text):
             "                                    if (merged == null) break;\n"
             "                                    Component message = MessageUtil.miniMessage(merged);")
     elif name == "CheckManager.java":
-        hitboxes = "                .put(Hitboxes.class, new Hitboxes(player)) // Hitboxes is invoked by Reach\n"
+        hitboxes = "                .put(Hitboxes.class, new Hitboxes(player)) // invoked by Reach\n"
         registered = "".join(
             f"                .put(uz.sentinel.engine.checks.impl.sentinel.{check}.class, "
             f"new uz.sentinel.engine.checks.impl.sentinel.{check}(player))\n"
             for check in SENTINEL_CHECKS + SENTINEL_PROCESSORS)
         text = replace_once(text, hitboxes, hitboxes + "                // Sentinel combat checks (plugin/src/engine/additions)\n" + registered)
-    elif name == "SimpleCollisionBox.java":
-        text = replace_once(text,
-            "Vector3dm invDir = new Vector3dm(1f / ray.direction().getX(), 1f / ray.direction().getY(), 1f / ray.direction().getZ());",
-            "// Scalars avoid a temporary mutable vector for every ray without changing arithmetic.\n"
-            "        double invX = 1f / ray.direction().getX();\n"
-            "        double invY = 1f / ray.direction().getY();\n"
-            "        double invZ = 1f / ray.direction().getZ();")
-        for axis in "XYZ":
-            text = text.replace(f"invDir.get{axis}()", f"inv{axis}")
     override = ROOT / "plugin/src/engine/overrides" / name
     return brand(override.read_text()) if override.exists() else text
 
 def main():
-    for project, revision in {"engine": "f31ba923100d9a991939d7ea24fde541d6fa2929",
-                              "api": "e9ae70ad6e13af0f3dab02ac849608443fb69f8a"}.items():
+    for project, revision in {"engine": "9185ebb9cb10ad8b65d9794d6a3c65bbf713d718",
+                              "api": "add1592ee1ae08c4969013821a034b182ea58d35"}.items():
         path = ROOT / "upstream" / project
         actual = subprocess.check_output(["git", "-C", str(path), "rev-parse", "HEAD"], text=True).strip()
         if actual != revision:
@@ -193,6 +184,10 @@ def main():
         target.parent.mkdir(parents=True, exist_ok=True)
         source = brand(path.read_text()).replace('Path.of("src/main/java/uz/sentinel/engine/checks")',
                                                'Path.of("target/generated-sources/engine/uz/sentinel/engine/checks")')
+        # Upstream tests use netty-common's NettyManagerImpl; the carrier ships the Spigot one under .netty.
+        source = source.replace("packetevents.impl.netty.NettyManagerImpl", "packetevents.netty.NettyManagerImpl")
+        # ConfigPatcher writes with the platform line separator; compare text independent of the build OS.
+        source = source.replace("Files.readString(config);", "Files.readString(config).replace(\"\\r\\n\", \"\\n\");")
         target.write_text(source)
     for root in ("upstream/engine/common/src/main/resources", "upstream/api/src/main/resources",
                  "upstream/api/grim-internal/src/main/resources", "upstream/api/grim-bukkit-internal/src/main/resources"):
@@ -240,8 +235,8 @@ def main():
     legal.mkdir(exist_ok=True)
     (legal / "LICENSE.txt").write_text((ROOT / "LICENSE").read_text())
     notices = ["SentinelAC is a modified source fork of GrimAC and GrimAPI, licensed under GPLv3.\n",
-               "GrimAC source: https://github.com/GrimAnticheat/Grim commit f31ba923100d9a991939d7ea24fde541d6fa2929\n",
-               "GrimAPI source: https://github.com/GrimAnticheat/GrimAPI commit e9ae70ad6e13af0f3dab02ac849608443fb69f8a\n",
+               "GrimAC source: https://github.com/GrimAnticheat/Grim commit 9185ebb9cb10ad8b65d9794d6a3c65bbf713d718\n",
+               "GrimAPI source: https://github.com/GrimAnticheat/GrimAPI commit add1592ee1ae08c4969013821a034b182ea58d35\n",
                "Thanks to DefineOutside and all upstream contributors.\n",
                "Modified source/build instructions: https://github.com/dilmuratovv/SentinelAC\n",
                "Changes include source namespaces, commands, integration, bounded diagnostics/webhooks, scalar ray arithmetic, "

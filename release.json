@@ -1,8 +1,8 @@
 {
-  "version": "2.10.0",
-  "tag": "v2.10.0",
-  "name": "SentinelAC 2.10.0 — repeated alerts folded into one line",
-  "notes": "docs/RELEASE-2.10.0.md",
+  "version": "3.0.0",
+  "tag": "v3.0.0",
+  "name": "SentinelAC 3.0.0 — unified Sentinel Suite, Folia, Paper 26.4.1",
+  "notes": "docs/RELEASE-3.0.0.md",
   "prerelease": false,
   "assets_directory": "release-assets"
 }

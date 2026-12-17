@@ -5,8 +5,121 @@ description: Standalone prediction anticheat and server policies for supported P
 authors: [azicoo]
 website: https://github.com/dilmuratovv/SentinelAC
 api-version: '${sentinel.api}'
+folia-supported: true
 softdepend: [ProtocolLib, ProtocolSupport, Essentials, ViaVersion, ViaBackwards, ViaRewind, Geyser-Spigot, floodgate, FastLogin, PlaceholderAPI, LuckPerms, sqlite-jdbc, mysql-jdbc, postgresql-jdbc, mongodb-driver, jedis]
 permissions:
+  # 3.0.0: sentinel.ac.<action> is the Suite-wide name. Each one grants the engine's sentinel.<action> node,
+  # so existing sentinel.* grants keep working unchanged.
+  sentinel.ac.admin:
+    description: Every SentinelAC permission except bypass
+    default: op
+    children:
+      sentinel.admin: true
+      sentinel.ac.alerts: true
+      sentinel.ac.alerts.enable-on-join: true
+      sentinel.ac.performance: true
+      sentinel.ac.profile: true
+      sentinel.ac.brand: true
+      sentinel.ac.brand.enable-on-join: true
+      sentinel.ac.sendalert: true
+      sentinel.ac.verbose: true
+      sentinel.ac.list: true
+      sentinel.ac.history: true
+      sentinel.ac.reload: true
+      sentinel.ac.info: true
+      sentinel.ac.help: true
+      sentinel.ac.log: true
+      sentinel.ac.dump: true
+      sentinel.ac.version: true
+      sentinel.ac.debug: true
+      sentinel.ac.spectate: true
+      sentinel.ac.stopspectating: true
+      sentinel.ac.testwebhook: true
+  sentinel.ac.alerts:
+    default: op
+    children:
+      sentinel.alerts: true
+  sentinel.ac.alerts.enable-on-join:
+    default: op
+    children:
+      sentinel.alerts.enable-on-join: true
+  sentinel.ac.performance:
+    default: op
+    children:
+      sentinel.performance: true
+  sentinel.ac.profile:
+    default: op
+    children:
+      sentinel.profile: true
+  sentinel.ac.brand:
+    default: op
+    children:
+      sentinel.brand: true
+  sentinel.ac.brand.enable-on-join:
+    default: op
+    children:
+      sentinel.brand.enable-on-join: true
+  sentinel.ac.sendalert:
+    default: op
+    children:
+      sentinel.sendalert: true
+  sentinel.ac.verbose:
+    default: op
+    children:
+      sentinel.verbose: true
+  sentinel.ac.list:
+    default: op
+    children:
+      sentinel.list: true
+  sentinel.ac.history:
+    default: op
+    children:
+      sentinel.history: true
+  sentinel.ac.reload:
+    default: op
+    children:
+      sentinel.reload: true
+  sentinel.ac.info:
+    default: op
+    children:
+      sentinel.info: true
+  sentinel.ac.help:
+    default: op
+    children:
+      sentinel.help: true
+  sentinel.ac.log:
+    default: op
+    children:
+      sentinel.log: true
+  sentinel.ac.dump:
+    default: op
+    children:
+      sentinel.dump: true
+  sentinel.ac.version:
+    default: op
+    children:
+      sentinel.version: true
+  sentinel.ac.debug:
+    default: op
+    children:
+      sentinel.debug: true
+  sentinel.ac.spectate:
+    default: op
+    children:
+      sentinel.spectate: true
+  sentinel.ac.stopspectating:
+    default: op
+    children:
+      sentinel.stopspectating: true
+  sentinel.ac.testwebhook:
+    default: op
+    children:
+      sentinel.testwebhook: true
+  sentinel.ac.bypass:
+    description: Exempt from every check (same as sentinel.exempt)
+    default: false
+    children:
+      sentinel.exempt: true
   sentinel.admin:
     default: op
     children:
