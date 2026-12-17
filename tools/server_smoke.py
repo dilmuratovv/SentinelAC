@@ -69,7 +69,7 @@ def run_case(root, java, artifacts, sentinel, via, client_probes=False, target=N
         command('sac info')
         wait_for('Rate policy=')
         command('sentinelac version')
-        wait_for('Releases: https://github.com/dilmuratovv/SentinelAC')
+        wait_for('Navbatda / tashlangan:')  # Sentinel Suite 3.0.0 version block
         command('sentinel help')
         wait_for('/sac recent')
         command('sac reload')
